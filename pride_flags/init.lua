@@ -301,13 +301,31 @@ if minetest.get_modpath("default") ~= nil and default_mod then
 	end
 end
 
+-- The pole is built from simple fixed nodeboxes instead of OBJ meshes.
+-- MultiCraft does not reliably draw mesh nodes placed in the world.
+local POLE_NODE_BOX = {
+        type = "fixed",
+        fixed = {
+                { -3/32, -1/2, -3/64, 3/32, 1/2, 3/64 },
+                { -3/64, -1/2, -3/32, 3/64, 1/2, 3/32 },
+        },
+}
+
+local POLE_TOP_NODE_BOX = {
+        type = "fixed",
+        fixed = {
+                { -7/64, -1/2, -7/64, 7/64, -3/8, 7/64 },
+                { -5/64, -3/8, -5/64, 5/64, -5/16, 5/64 },
+        },
+}
+
 minetest.register_node( "pride_flags:lower_mast", {
         description = S("Flag Pole"),
-        drawtype = "mesh",
+        drawtype = "nodebox",
         paramtype = "light",
-        mesh = "pride_flags_mast_lower.obj",
         paramtype2 = "facedir",
-        tiles = { "pride_flags_baremetal.png", "pride_flags_baremetal.png" },
+        node_box = POLE_NODE_BOX,
+        tiles = { "pride_flags_baremetal.png" },
         use_texture_alpha = "opaque",
         wield_image = "pride_flags_pole_bottom_inv.png",
         inventory_image = "pride_flags_pole_bottom_inv.png",
@@ -425,11 +443,11 @@ end
 
 minetest.register_node( "pride_flags:upper_mast", {
 	description = S("Flag Pole with Flag"),
-	drawtype = "mesh",
+	drawtype = "nodebox",
 	paramtype = "light",
-	mesh = "pride_flags_mast_upper.obj",
 	paramtype2 = "facedir",
-	tiles = { "pride_flags_baremetal.png", "pride_flags_baremetal.png" },
+	node_box = POLE_NODE_BOX,
+	tiles = { "pride_flags_baremetal.png" },
 	use_texture_alpha = "opaque",
 	wield_image = "pride_flags_pole_top_inv.png",
 	inventory_image = "pride_flags_pole_top_inv.png",
@@ -639,7 +657,10 @@ minetest.register_craft({
 -- added/removed when the upper mast is constructed
 -- or destructed.
 minetest.register_node( "pride_flags:upper_mast_hidden_1", {
-	drawtype = "airlike",
+	drawtype = "nodebox",
+	node_box = POLE_NODE_BOX,
+	tiles = { "pride_flags_baremetal.png" },
+	use_texture_alpha = "opaque",
 	pointable = false,
 	paramtype = "light",
 	sunlight_propagates = true,
@@ -659,7 +680,10 @@ minetest.register_node( "pride_flags:upper_mast_hidden_1", {
 	floodable = false,
 })
 minetest.register_node( "pride_flags:upper_mast_hidden_2", {
-	drawtype = "airlike",
+	drawtype = "nodebox",
+	node_box = POLE_TOP_NODE_BOX,
+	tiles = { "pride_flags_baremetal.png" },
+	use_texture_alpha = "opaque",
 	pointable = false,
 	paramtype = "light",
 	sunlight_propagates = true,
