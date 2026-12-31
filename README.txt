@@ -1,6 +1,8 @@
 Pride Flags Mod v2.2.0
 By Leslie E. Krause and Wuzzy
 
+- This mod is a port designed to run on a MultiCraft server -
+
 Pride Flags adds a variety of animated flags to celebrate Pride in Minetest.
 
 This adds two blocks:
