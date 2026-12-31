@@ -7,14 +7,42 @@
 
 pride_flags = {}
 
-local wind_noise = minetest.get_perlin( 204, 1, 0, 500 )
--- Check whether the new `get_2d` Perlin function is available,
--- otherwise use `get2d`. Needed to suppress deprecation
--- warning in newer Minetest versions.
-local old_get2d = true
-if wind_noise.get_2d then
-	old_get2d = false
+-- Pure Lua deterministic wind noise. MultiCraft does not provide
+-- PerlinNoise or minetest.get_perlin, so we use a small smooth value noise
+-- with the same 500 unit scale and seed as the original Perlin noise.
+local WIND_SEED = 204
+local WIND_SCALE = 500
+
+local function wind_hash( ix, iy )
+	-- Park-Miller style integer hash, returns a number in [0, 1].
+	local n = ( ix * 73856093 + iy * 19349663 + WIND_SEED * 83492791 ) % 65521
+	if n < 0 then
+		n = n + 65521
+	end
+	n = ( n * 16807 + 11 ) % 65521
+	n = ( n * 48271 ) % 65521
+	return n / 65521
 end
+
+local function wind_noise( x, y )
+	local sx = x / WIND_SCALE
+	local sy = y / WIND_SCALE
+	local x0 = math.floor( sx )
+	local y0 = math.floor( sy )
+	local fx = sx - x0
+	local fy = sy - y0
+	-- Smoothstep interpolation for a smooth, Perlin-like wave.
+	fx = fx * fx * ( 3 - 2 * fx )
+	fy = fy * fy * ( 3 - 2 * fy )
+	local v00 = wind_hash( x0, y0 )
+	local v10 = wind_hash( x0 + 1, y0 )
+	local v01 = wind_hash( x0, y0 + 1 )
+	local v11 = wind_hash( x0 + 1, y0 + 1 )
+	local v0 = v00 + ( v10 - v00 ) * fx
+	local v1 = v01 + ( v11 - v01 ) * fx
+	return v0 + ( v1 - v0 ) * fy
+end
+
 local active_flags = { }
 
 -- screwdriver is an optional dependency and may not be loaded.
@@ -708,13 +736,8 @@ pride_flags.get_wind = function( pos )
 	-- The default wind function ignores pos.
 	-- Returns a wind between ca. 0 and 55
 	local coords = { x = os.time( ) % 65535, y = 0 }
-	local cur_wind
-	if old_get2d then
-		cur_wind = wind_noise:get2d(coords)
-	else
-		cur_wind = wind_noise:get_2d(coords)
-	end
-	cur_wind = cur_wind * 30 + 30
+	-- Map the [0, 1] noise value to the original ca. 0..60 wind range.
+	local cur_wind = wind_noise( coords.x, coords.y ) * 60
 	return cur_wind
 end
 
